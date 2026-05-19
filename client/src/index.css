@@ -508,6 +508,7 @@ select option {
 }
 
 @keyframes logoOrbitPulse {
+
   0%,
   100% {
     opacity: 0.45;
@@ -521,6 +522,7 @@ select option {
 }
 
 @keyframes ambientFloat {
+
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -535,9 +537,11 @@ select option {
   0% {
     background-position: 0% 50%;
   }
+
   50% {
     background-position: 100% 50%;
   }
+
   100% {
     background-position: 0% 50%;
   }
@@ -548,9 +552,11 @@ select option {
     transform: translate3d(0, 0, 0) scale(0.9);
     opacity: 0.18;
   }
+
   50% {
     opacity: 0.38;
   }
+
   100% {
     transform: translate3d(36px, -140px, 0) scale(1.2);
     opacity: 0.1;
@@ -558,10 +564,12 @@ select option {
 }
 
 @keyframes activePulse {
+
   0%,
   100% {
     box-shadow: 0 0 0 0 rgba(214, 181, 109, 0.16);
   }
+
   50% {
     box-shadow: 0 0 0 8px rgba(214, 181, 109, 0.05);
   }
@@ -571,37 +579,44 @@ select option {
   0% {
     transform: rotate(20deg) translateX(-180%);
   }
+
   100% {
     transform: rotate(20deg) translateX(360%);
   }
 }
 
 @keyframes gridPulse {
+
   0%,
   100% {
     opacity: 0.16;
   }
+
   50% {
     opacity: 0.3;
   }
 }
 
 @keyframes lineFloat {
+
   0%,
   100% {
     transform: translateY(0) scaleX(0.92);
   }
+
   50% {
     transform: translateY(-8px) scaleX(1);
   }
 }
 
 @keyframes aiPulse {
+
   0%,
   100% {
     transform: scale(1);
     box-shadow: 0 0 0 0 rgba(214, 181, 109, 0.22);
   }
+
   50% {
     transform: scale(1.03);
     box-shadow: 0 0 0 8px rgba(214, 181, 109, 0.07);
@@ -609,21 +624,25 @@ select option {
 }
 
 @keyframes blobDrift {
+
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
   }
+
   50% {
     transform: translate3d(36px, -24px, 0) scale(1.08);
   }
 }
 
 @keyframes ripplePulse {
+
   0%,
   100% {
     transform: translateY(-50%) scale(0.8);
     opacity: 0.2;
   }
+
   50% {
     transform: translateY(-50%) scale(1.25);
     opacity: 0.5;
