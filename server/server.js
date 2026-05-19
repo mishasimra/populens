@@ -8,6 +8,8 @@ const predictionRoutes = require("./routes/predictionRoutes");
 dotenv.config();
 
 const app = express();
+console.log("Using MongoDB URI:", process.env.MONGODB_URI ? "Loaded" : "Missing");
+
 const configuredClientOrigins = (process.env.CLIENT_URLS || process.env.CLIENT_URL || "")
   .split(",")
   .map((origin) => origin.trim())

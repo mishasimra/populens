@@ -6,7 +6,8 @@ const isLocalhost =
   (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
 
 const api = axios.create({
-  baseURL: configuredApiUrl || (isLocalhost ? "http://localhost:5000/api" : "/api")
+  baseURL: configuredApiUrl || (isLocalhost ? "http://localhost:5000/api" : "/api"),
+  timeout: 15000
 });
 
 api.interceptors.request.use((config) => {
