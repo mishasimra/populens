@@ -900,6 +900,10 @@ const FeatureDetailPage = ({ featureKey }) => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <span className="ai-pulse-badge hidden items-center gap-2 rounded-full border border-gold/22 bg-gold/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] text-gold md:inline-flex">
+              <span className="h-2 w-2 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.8)]" />
+              AI Active
+            </span>
             <span className="hidden rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-cream/70 md:inline-flex">
               {user?.name || "Populens Analyst"}
             </span>

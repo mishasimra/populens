@@ -17,7 +17,7 @@ import {
 } from "recharts";
 
 const fieldClassName =
-  "w-full rounded-2xl border border-white/10 bg-ink bg-opacity-35 px-4 py-3 text-sm text-cream outline-none transition placeholder:text-cream placeholder:opacity-35 focus:border-gold focus:border-opacity-45 focus:ring-2 focus:ring-gold focus:ring-opacity-20";
+  "emerald-focus w-full rounded-2xl border border-white/10 bg-ink bg-opacity-35 px-4 py-3 text-sm text-cream outline-none transition placeholder:text-cream placeholder:opacity-35";
 
 const invalidFieldClassName =
   "border-rose-300/70 focus:border-rose-300 focus:ring-rose-300/25";
@@ -127,8 +127,7 @@ const PredictionForm = ({
   );
 
   const getFieldClassName = (fieldName) =>
-    `${fieldClassName} ${validationErrors[fieldName] ? invalidFieldClassName : ""} ${
-      autoFilledFieldHighlights.includes(fieldName) ? autoFilledFieldClassName : ""
+    `${fieldClassName} ${validationErrors[fieldName] ? invalidFieldClassName : ""} ${autoFilledFieldHighlights.includes(fieldName) ? autoFilledFieldClassName : ""
     }`;
 
   const renderFieldMessage = (fieldName) => {
@@ -143,19 +142,19 @@ const PredictionForm = ({
     () =>
       result
         ? Array.from({ length: result.yearsDifference + 1 }, (_, index) => {
-            const year = result.startYear + index;
-            const population = Math.round(
-              result.currentPopulation * Math.pow(1 + result.growthRate / 100, index)
-            );
-            const growthPercentage =
-              ((population - result.currentPopulation) / result.currentPopulation) * 100;
+          const year = result.startYear + index;
+          const population = Math.round(
+            result.currentPopulation * Math.pow(1 + result.growthRate / 100, index)
+          );
+          const growthPercentage =
+            ((population - result.currentPopulation) / result.currentPopulation) * 100;
 
-            return {
-              year,
-              population,
-              growthPercentage
-            };
-          })
+          return {
+            year,
+            population,
+            growthPercentage
+          };
+        })
         : [],
     [result]
   );
@@ -193,7 +192,7 @@ const PredictionForm = ({
   }, [projectionSeries, result]);
 
   return (
-    <section className="rounded-[26px] border border-white/10 bg-white/8 p-4 shadow-panel backdrop-blur-2xl md:p-5">
+    <section className="forecast-header-animated animated-border rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,rgba(10,35,31,0.75),rgba(7,27,24,0.62))] p-4 shadow-panel backdrop-blur-2xl md:p-5">
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.2fr)_320px] xl:items-start">
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-[0.32em] text-gold">Smart Prediction Engine</p>
@@ -325,7 +324,7 @@ const PredictionForm = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-2xl bg-gold px-5 py-3 font-semibold text-ink transition duration-200 hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
+                className="button-gradient-flow card-sweep rounded-2xl bg-[linear-gradient(120deg,#b88b31,#f4d58d,#b88b31)] bg-[length:180%_180%] px-5 py-3 font-semibold text-ink transition duration-300 hover:-translate-y-1 hover:brightness-105 hover:shadow-[0_16px_36px_rgba(214,181,109,0.32)] disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {loading ? "Calculating..." : "Generate Prediction"}
               </button>
@@ -403,7 +402,7 @@ const PredictionForm = ({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="mt-4 rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(9,32,29,0.55),rgba(9,32,29,0.3))] p-4 shadow-panel backdrop-blur-2xl"
+        className="animated-border mt-4 rounded-[24px] border border-white/10 bg-[linear-gradient(180deg,rgba(9,32,29,0.6),rgba(9,32,29,0.34))] p-4 shadow-panel backdrop-blur-2xl"
       >
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
@@ -416,7 +415,7 @@ const PredictionForm = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/10 px-3 py-1.5 text-[11px] uppercase tracking-[0.24em] text-gold">
+            <span className="ai-pulse-badge inline-flex items-center gap-2 rounded-full border border-gold/20 bg-gold/10 px-3 py-1.5 text-[11px] uppercase tracking-[0.24em] text-gold">
               <TrendingUp size={12} />
               AI Forecast Active
             </span>
@@ -425,11 +424,10 @@ const PredictionForm = ({
                 key={mode}
                 type="button"
                 onClick={() => setChartMode(mode)}
-                className={`${chartButtonClassName} ${
-                  chartMode === mode
+                className={`${chartButtonClassName} ${chartMode === mode
                     ? "border-gold/30 bg-gold/12 text-gold"
                     : "border-white/10 bg-white/5 text-cream/68 hover:bg-white/8"
-                }`}
+                  }`}
               >
                 {mode === "line" ? "Line View" : mode === "area" ? "Area View" : "Bar Forecast"}
               </button>
@@ -662,8 +660,8 @@ const PredictionForm = ({
             </motion.div>
           </>
         ) : (
-          <div className="flex h-72 items-center justify-center rounded-[22px] border border-dashed border-white/10 bg-white/5 text-center">
-            <p className="max-w-md px-6 text-sm leading-7 text-cream/62">
+          <div className="empty-forecast-grid flex h-72 items-center justify-center rounded-[22px] border border-dashed border-gold/20 bg-black/20 text-center">
+            <p className="relative z-[1] max-w-md px-6 text-sm leading-7 text-cream/62">
               Generate a forecast to visualize future demographic growth.
             </p>
           </div>

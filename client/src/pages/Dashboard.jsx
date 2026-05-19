@@ -15,12 +15,15 @@ import {
   LabelList
 } from "recharts";
 import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import {
   Activity,
   Bot,
   Building2,
+  Cpu,
   Landmark,
   Orbit,
+  Rocket,
   ShieldCheck,
   Sparkles,
   TrendingUp
@@ -278,8 +281,21 @@ const exploreForecastSeries = [
 
 const numberFormat = (value) => value.toLocaleString("en-IN");
 
-const Dashboard = () => {
+const sectionRouteMap = {
+  overview: "/dashboard",
+  forecasts: "/forecast",
+  "explore-data": "/explore"
+};
+
+const pathnameSectionMap = {
+  "/dashboard": "overview",
+  "/forecast": "forecasts",
+  "/explore": "explore-data"
+};
+
+const Dashboard = ({ forcedSection }) => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { user, logout } = useAuth();
   const [dataset, setDataset] = useState([]);
   const [datasetLabel, setDatasetLabel] = useState("Census 2011 Base Data");
@@ -291,6 +307,7 @@ const Dashboard = () => {
   const [loadingPrediction, setLoadingPrediction] = useState(false);
   const [loadingDataset, setLoadingDataset] = useState(true);
   const [activeSection, setActiveSection] = useState("overview");
+  const [mouseGlow, setMouseGlow] = useState({ x: 0, y: 0 });
   const [formData, setFormData] = useState(initialForecastFormData);
 
   useEffect(() => {
@@ -376,6 +393,17 @@ const Dashboard = () => {
 
     return () => window.clearTimeout(timeoutId);
   }, [autoFilledFieldHighlights]);
+
+  useEffect(() => {
+    if (forcedSection) {
+      setActiveSection(forcedSection);
+      return;
+    }
+    const nextSection = pathnameSectionMap[location.pathname];
+    if (nextSection) {
+      setActiveSection(nextSection);
+    }
+  }, [forcedSection, location.pathname]);
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -561,11 +589,31 @@ const Dashboard = () => {
 
   const handleNavigate = (sectionId) => {
     setActiveSection(sectionId);
+    const nextPath = sectionRouteMap[sectionId];
+    if (nextPath && nextPath !== location.pathname) {
+      navigate(nextPath);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-mesh font-body text-cream">
-      <div className="mx-auto flex min-h-screen max-w-[1680px] gap-4 px-4 py-4 sm:px-6 lg:gap-5 lg:px-6">
+    <div
+      className="dashboard-ambient min-h-screen bg-mesh font-body text-cream"
+      onMouseMove={(event) => {
+        setMouseGlow({ x: event.clientX, y: event.clientY });
+      }}
+    >
+      <span
+        className="mouse-follow-glow"
+        style={{ left: `${mouseGlow.x}px`, top: `${mouseGlow.y}px` }}
+      />
+      <span className="bg-particle left-[8%] top-[22%] h-2 w-2" />
+      <span className="bg-particle left-[24%] top-[72%] h-1.5 w-1.5 [animation-delay:-7s]" />
+      <span className="bg-particle left-[78%] top-[28%] h-2 w-2 [animation-delay:-2s]" />
+      <span className="bg-particle left-[88%] top-[74%] h-1.5 w-1.5 [animation-delay:-11s]" />
+      <span className="bg-particle left-[46%] top-[16%] h-1 w-1 [animation-delay:-5s]" />
+      <span className="bg-blob left-[-8rem] top-[8rem] h-[18rem] w-[18rem]" />
+      <span className="bg-blob right-[-6rem] top-[28rem] h-[20rem] w-[20rem] [animation-delay:-8s]" />
+      <div className="dashboard-noise mx-auto flex min-h-screen max-w-[1760px] gap-6 px-4 py-5 sm:px-6 lg:gap-9 lg:px-8">
         <Sidebar
           user={user}
           onLogout={handleLogout}
@@ -573,47 +621,99 @@ const Dashboard = () => {
           onNavigate={handleNavigate}
         />
 
-        <main className="min-w-0 flex-1 space-y-4 xl:space-y-5">
+        <motion.main
+          initial={{ opacity: 0.92, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="min-w-0 flex-1 space-y-5 xl:space-y-7"
+        >
           <MobileHeader
             user={user}
             onLogout={handleLogout}
             activeSection={activeSection}
             onNavigate={handleNavigate}
           />
+          <motion.section
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, ease: "easeOut" }}
+            className="glass-panel-soft animated-border relative overflow-hidden rounded-[26px] px-4 py-3.5"
+          >
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_50%,rgba(214,181,109,0.12),transparent_34%),radial-gradient(circle_at_84%_22%,rgba(34,122,105,0.14),transparent_28%)]" />
+            <div className="relative flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="ai-pulse-badge inline-flex items-center gap-2 rounded-full border border-gold/24 bg-gold/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] text-gold">
+                  <Cpu size={12} />
+                  Live AI Signal
+                </span>
+                <span className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-xs text-cream/70">
+                  Forecast Engine Online
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  ["Run Projection", Rocket, "/forecast"],
+                  ["Inspect Census", Landmark, "/explore"],
+                  ["AI Highlights", Sparkles, "/insights"]
+                ].map(([label, Icon, to]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => navigate(to)}
+                    className={`action-chip icon-micro-glow button-ripple animated-border rounded-full border px-3 py-1.5 text-xs transition duration-300 hover:-translate-y-1 ${
+                      location.pathname === to
+                        ? "active-soft-pulse border-gold/36 bg-gold/14 text-gold"
+                        : "border-white/12 bg-black/20 text-cream/75 hover:border-gold/26 hover:bg-gold/10 hover:text-cream"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2">
+                      <Icon size={12} />
+                      {label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </motion.section>
 
           {activeSection === "overview" ? (
-            <div className="space-y-4 xl:space-y-5">
+            <div className="space-y-5 xl:space-y-6">
               <motion.section
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0.94, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.55 }}
-                className="relative overflow-hidden rounded-[30px] border border-white/10 bg-white/10 p-4 shadow-glow backdrop-blur-2xl md:p-6 xl:p-7"
+                className="glass-panel-strong animated-border hover-gold-glow relative overflow-hidden rounded-[36px] p-5 md:p-6 xl:p-8"
               >
-                <div className="absolute right-0 top-0 h-44 w-44 rounded-full bg-gold bg-opacity-15 blur-3xl" />
-                <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_360px]">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_18%,rgba(214,181,109,0.14),transparent_22%),radial-gradient(circle_at_82%_22%,rgba(36,128,109,0.22),transparent_28%),linear-gradient(135deg,rgba(255,255,255,0.03),transparent_56%)]" />
+                <div className="absolute right-0 top-0 h-52 w-52 rounded-full bg-gold/18 blur-3xl" />
+                <div className="absolute bottom-0 left-1/3 h-40 w-40 rounded-full bg-emerald-400/10 blur-3xl" />
+                <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.25fr)_400px]">
                   <div className="min-w-0">
-                    <p className="text-xs uppercase tracking-[0.34em] text-gold">Protected dashboard</p>
-                    <h1 className="mt-3 max-w-3xl font-display text-4xl leading-tight text-cream md:text-[3.35rem]">
+                    <div className="inline-flex items-center gap-2 rounded-full border border-gold/18 bg-gold/10 px-4 py-2 text-[11px] uppercase tracking-[0.34em] text-gold shadow-[0_12px_28px_rgba(214,181,109,0.1)]">
+                      <span className="h-2 w-2 rounded-full bg-gold shadow-[0_0_14px_rgba(214,181,109,0.82)]" />
+                      Protected dashboard
+                    </div>
+                    <h1 className="mt-5 max-w-3xl font-display text-4xl leading-[0.98] text-cream md:text-[3.65rem]">
                       Welcome back, {user?.name?.split(" ")[0] || "Analyst"}.
                     </h1>
-                    <p className="mt-4 max-w-3xl text-sm leading-7 text-cream opacity-70 md:text-base">
+                    <p className="mt-5 max-w-3xl text-sm leading-7 text-cream/74 md:text-base">
                       Understand Today. Predict Tomorrow. This workspace blends secure access,
                       AI-powered forecasting, and cleaner demographic analytics for Indian states,
                       districts, and cities.
                     </p>
 
-                    <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      <div className="rounded-[22px] border border-white/10 bg-ink bg-opacity-35 p-4">
+                    <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div className="glass-panel-soft animated-border rounded-[24px] p-4">
                         <Bot className="text-gold" size={18} />
                         <p className="mt-3 text-xs uppercase tracking-[0.28em] text-cream opacity-45">Engine</p>
                         <p className="mt-2 font-display text-lg text-cream xl:text-xl">Smart prediction</p>
                       </div>
-                      <div className="rounded-[22px] border border-white/10 bg-ink bg-opacity-35 p-4">
+                      <div className="glass-panel-soft animated-border rounded-[24px] p-4">
                         <Orbit className="text-gold" size={18} />
                         <p className="mt-3 text-xs uppercase tracking-[0.28em] text-cream opacity-45">Signal</p>
                         <p className="mt-2 font-display text-lg text-cream xl:text-xl">AI insights</p>
                       </div>
-                      <div className="rounded-[22px] border border-white/10 bg-ink bg-opacity-35 p-4">
+                      <div className="glass-panel-soft animated-border rounded-[24px] p-4">
                         <ShieldCheck className="text-gold" size={18} />
                         <p className="mt-3 text-xs uppercase tracking-[0.28em] text-cream opacity-45">Security</p>
                         <p className="mt-2 font-display text-lg text-cream xl:text-xl">JWT protected</p>
@@ -621,13 +721,13 @@ const Dashboard = () => {
                     </div>
                   </div>
 
-                  <div className="rounded-[24px] border border-white/10 bg-ink bg-opacity-35 p-4 xl:p-5">
+                  <div className="glass-panel-soft animated-border relative rounded-[28px] p-4 xl:p-5">
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <p className="text-xs uppercase tracking-[0.28em] text-gold">India at a glance</p>
-                        <p className="mt-2 font-display text-[1.65rem] text-cream">National macro snapshot</p>
+                        <p className="mt-2 font-display text-[1.85rem] text-cream">National macro snapshot</p>
                       </div>
-                      <span className="rounded-full border border-white/10 bg-white/6 px-3 py-1 text-[10px] uppercase tracking-[0.28em] text-cream opacity-65">
+                      <span className="rounded-full border border-white/10 bg-white/8 px-3 py-1 text-[10px] uppercase tracking-[0.28em] text-cream opacity-72">
                         Census 2011 Base Data
                       </span>
                     </div>
@@ -638,13 +738,13 @@ const Dashboard = () => {
                         ["Top State", "Uttar Pradesh"],
                         ["Coverage", "States, Districts, Cities"]
                       ].map(([label, value]) => (
-                        <div key={label} className="rounded-2xl border border-white/8 bg-white/5 p-3">
+                        <div key={label} className="rounded-[20px] border border-white/10 bg-black/10 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
                           <p className="text-xs uppercase tracking-[0.24em] text-cream opacity-45">{label}</p>
-                          <p className="mt-2 text-sm text-cream">{value}</p>
+                          <p className="mt-2 text-sm font-medium text-cream">{value}</p>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-4 h-24 rounded-[20px] border border-white/8 bg-ink bg-opacity-25 p-2">
+                    <div className="mt-4 h-24 rounded-[22px] border border-white/10 bg-black/10 p-2">
                       <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={growthTimeline}>
                           <defs>
@@ -662,8 +762,14 @@ const Dashboard = () => {
                   </div>
                 </div>
 
-                <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-                  <StatCard
+                <motion.div
+                  initial="hidden"
+                  animate="show"
+                  variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}
+                  className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4"
+                >
+                  <motion.div variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}>
+                    <StatCard
                     title="Population"
                     value="1.44 Billion"
                     detail="India at a national scale"
@@ -679,8 +785,10 @@ const Dashboard = () => {
                       { value: 1418 },
                       { value: 1440 }
                     ]}
-                  />
-                  <StatCard
+                    />
+                  </motion.div>
+                  <motion.div variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}>
+                    <StatCard
                     title="Growth Rate"
                     value="1.02%"
                     detail="Long-range modeled growth marker"
@@ -697,8 +805,10 @@ const Dashboard = () => {
                       { value: 1.0 },
                       { value: 1.02 }
                     ]}
-                  />
-                  <StatCard
+                    />
+                  </motion.div>
+                  <motion.div variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}>
+                    <StatCard
                     title="Most Populous State"
                     value="Uttar Pradesh"
                     detail="Highest concentration in the sample strategic view"
@@ -715,8 +825,10 @@ const Dashboard = () => {
                       { value: 195 },
                       { value: 199.8 }
                     ]}
-                  />
-                  <StatCard
+                    />
+                  </motion.div>
+                  <motion.div variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }}>
+                    <StatCard
                     title="Source"
                     value="Census 2011"
                     detail="Official base data used for platform predictions"
@@ -732,15 +844,23 @@ const Dashboard = () => {
                       { value: 45 },
                       { value: 52 }
                     ]}
-                  />
-                </div>
+                    />
+                  </motion.div>
+                </motion.div>
               </motion.section>
 
-              <section className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <motion.section
+                initial="hidden"
+                animate="show"
+                variants={{ hidden: {}, show: { transition: { staggerChildren: 0.06 } } }}
+                className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4"
+              >
                 {indicatorCards.map((card) => (
-                  <StatCard key={card.title} {...card} />
+                  <motion.div key={card.title} variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } }}>
+                    <StatCard {...card} />
+                  </motion.div>
                 ))}
-              </section>
+              </motion.section>
 
               <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
                 <ChartCard
@@ -812,7 +932,7 @@ const Dashboard = () => {
 
           {activeSection === "forecasts" ? (
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0.94, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               className="space-y-4 xl:space-y-5"
             >
@@ -835,9 +955,9 @@ const Dashboard = () => {
             <div className="space-y-4 xl:space-y-5">
               <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
                 <motion.div
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={{ opacity: 0.94, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="rounded-[26px] border border-white/10 bg-white/8 p-4 shadow-panel backdrop-blur-2xl xl:p-5"
+                  className="glass-panel-soft gold-shine rounded-[30px] p-4 xl:p-5"
                 >
                   <p className="text-xs uppercase tracking-[0.32em] text-gold">Explore India</p>
                   <h3 className="mt-2 font-display text-[1.65rem] text-cream">
@@ -895,11 +1015,11 @@ const Dashboard = () => {
                   </div>
 
                   <div className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                    <div className="rounded-2xl border border-white/8 bg-ink bg-opacity-25 p-3">
+                    <div className="rounded-[20px] border border-white/10 bg-black/10 p-3.5">
                       <p className="text-xs uppercase tracking-[0.24em] text-cream opacity-45">Dataset</p>
                       <p className="mt-2 text-cream">State to city hierarchy</p>
                     </div>
-                    <div className="rounded-2xl border border-white/8 bg-ink bg-opacity-25 p-3">
+                    <div className="rounded-[20px] border border-white/10 bg-black/10 p-3.5">
                       <p className="text-xs uppercase tracking-[0.24em] text-cream opacity-45">Autofill</p>
                       <p className="mt-2 text-cream">Population 2011 values</p>
                     </div>
@@ -907,10 +1027,10 @@ const Dashboard = () => {
                 </motion.div>
 
                 <motion.div
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={{ opacity: 0.94, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.05 }}
-                  className="rounded-[26px] border border-white/10 bg-white/8 p-4 shadow-panel backdrop-blur-2xl xl:p-5"
+                  className="glass-panel-soft gold-shine rounded-[30px] p-4 xl:p-5"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div>
@@ -924,31 +1044,31 @@ const Dashboard = () => {
 
                   {selectedLocation ? (
                     <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
-                      <div className="rounded-[22px] border border-white/10 bg-ink bg-opacity-35 p-4">
+                      <div className="rounded-[22px] border border-white/10 bg-black/10 p-4">
                         <p className="text-xs uppercase tracking-[0.28em] text-cream opacity-45">State</p>
                         <p className="mt-3 text-lg text-cream">{selectedLocation.state}</p>
                       </div>
-                      <div className="rounded-[22px] border border-white/10 bg-ink bg-opacity-35 p-4">
+                      <div className="rounded-[22px] border border-white/10 bg-black/10 p-4">
                         <p className="text-xs uppercase tracking-[0.28em] text-cream opacity-45">District</p>
                         <p className="mt-3 text-lg text-cream">{selectedLocation.district}</p>
                       </div>
-                      <div className="rounded-[22px] border border-white/10 bg-ink bg-opacity-35 p-4">
+                      <div className="rounded-[22px] border border-white/10 bg-black/10 p-4">
                         <p className="text-xs uppercase tracking-[0.28em] text-cream opacity-45">City/Town</p>
                         <p className="mt-3 text-lg text-cream">{selectedLocation.city}</p>
                       </div>
-                      <div className="rounded-[22px] border border-white/10 bg-ink bg-opacity-35 p-4">
+                      <div className="rounded-[22px] border border-white/10 bg-black/10 p-4">
                         <p className="text-xs uppercase tracking-[0.28em] text-cream opacity-45">Population 2011</p>
                         <p className="mt-3 text-lg text-cream">
                           {numberFormat(selectedLocation.population2011)}
                         </p>
                       </div>
-                      <div className="rounded-[22px] border border-white/10 bg-ink bg-opacity-35 p-4 md:col-span-2">
+                      <div className="rounded-[22px] border border-white/10 bg-black/10 p-4 md:col-span-2">
                         <p className="text-xs uppercase tracking-[0.28em] text-cream opacity-45">Type</p>
                         <p className="mt-3 text-lg text-cream">{selectedLocation.type}</p>
                       </div>
                     </div>
                   ) : (
-                    <div className="mt-5 rounded-[22px] border border-dashed border-white/12 bg-ink bg-opacity-25 p-5 text-sm text-cream opacity-60">
+                    <div className="mt-5 rounded-[22px] border border-dashed border-white/14 bg-black/10 p-5 text-sm text-cream opacity-60">
                       Choose a state, district, and city or town to inspect the corresponding Census 2011 Base Data record.
                     </div>
                   )}
@@ -985,10 +1105,10 @@ const Dashboard = () => {
                 </ChartCard>
 
                 <motion.section
-                  initial={{ opacity: 0, y: 18 }}
+                  initial={{ opacity: 0.94, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.04 }}
-                  className="rounded-[26px] border border-white/8 bg-white/6 p-5 shadow-[0_18px_44px_rgba(6,25,22,0.16)] backdrop-blur-[20px] xl:p-6"
+                  className="glass-panel-soft gold-shine rounded-[30px] p-5 xl:p-6"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div>
@@ -1006,7 +1126,7 @@ const Dashboard = () => {
                     {aiInsightFeed.map((item, index) => (
                       <motion.div
                         key={item.text}
-                        initial={{ opacity: 0, y: 10 }}
+                        initial={{ opacity: 0.92, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.06 * index }}
                         whileHover={{ y: -2 }}
@@ -1113,7 +1233,7 @@ const Dashboard = () => {
               </ChartCard>
             </div>
           ) : null}
-        </main>
+        </motion.main>
       </div>
     </div>
   );

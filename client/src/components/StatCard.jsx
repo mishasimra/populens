@@ -25,10 +25,11 @@ const StatCard = ({
     <motion.div
       whileHover={{ y: -4, scale: 1.008 }}
       transition={{ duration: 0.28 }}
-      className={`group relative overflow-hidden rounded-[26px] border border-white/8 bg-gradient-to-br ${accent} p-5 shadow-[0_18px_42px_rgba(6,25,22,0.16)] backdrop-blur-[18px] xl:p-6`}
+      className={`group relative overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br ${accent} p-5 shadow-[0_22px_48px_rgba(6,25,22,0.18)] backdrop-blur-[20px] xl:p-6`}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.14),transparent_30%)] opacity-75 transition duration-300 group-hover:opacity-90" />
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent opacity-40" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.14),transparent_30%),radial-gradient(circle_at_bottom_left,rgba(30,122,105,0.16),transparent_26%)] opacity-80 transition duration-300 group-hover:opacity-95" />
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent opacity-45" />
+      <div className="absolute -right-10 top-4 h-24 w-24 rounded-full bg-gold/10 blur-3xl transition duration-300 group-hover:bg-gold/14" />
       <div className="relative">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -38,19 +39,19 @@ const StatCard = ({
           </div>
           <div className="flex flex-col items-end gap-2">
             {Icon ? (
-              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/8 bg-ink/28 text-gold transition duration-300 group-hover:bg-ink/38">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-ink/30 text-gold transition duration-300 group-hover:border-gold/20 group-hover:bg-ink/40">
                 <Icon size={18} />
               </div>
             ) : null}
             {chip ? (
-              <span className="rounded-full border border-white/8 bg-white/5 px-2.5 py-1 text-[9px] uppercase tracking-[0.18em] text-cream/60">
+              <span className="rounded-full border border-white/10 bg-white/6 px-2.5 py-1 text-[9px] uppercase tracking-[0.18em] text-cream/64">
                 {chip}
               </span>
             ) : null}
           </div>
         </div>
 
-        <div className="mt-5 h-14 rounded-[18px] border border-white/7 bg-ink/22 px-2 py-1">
+        <div className="mt-5 h-14 rounded-[20px] border border-white/8 bg-ink/24 px-2 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={sparklineData}>
               <defs>
@@ -72,7 +73,7 @@ const StatCard = ({
 
         <div className="mt-4 flex items-center justify-between gap-3">
           <span className="text-[11px] uppercase tracking-[0.18em] text-gold/88">AI signal</span>
-          <span className="text-[11px] text-cream/56">{footer || "Updated for strategic interpretation"}</span>
+          <span className="text-[11px] text-cream/58">{footer || "Updated for strategic interpretation"}</span>
         </div>
       </div>
     </motion.div>

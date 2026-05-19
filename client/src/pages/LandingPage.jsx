@@ -436,7 +436,7 @@ const LandingPage = () => {
               A modern demographic intelligence platform with stronger visual depth
             </h2>
             <p className="max-w-3xl text-sm leading-7 text-cream opacity-65 sm:text-base">
-              Designed for premium forecasting workflows, Populens AI blends structured Indian population data,
+              Designed for premium forecasting workflows, Populens blends structured Indian population data,
               chart-rich interfaces, and secure product architecture in a cleaner SaaS-grade experience.
             </p>
           </div>
@@ -732,7 +732,7 @@ const LandingPage = () => {
                 to="/auth?mode=signup"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 font-semibold text-ink transition hover:-translate-y-0.5 hover:brightness-105"
               >
-                Launch Populens AI
+                Launch Populens
                 <ArrowRight size={18} />
               </Link>
             </div>
@@ -743,13 +743,13 @@ const LandingPage = () => {
       <footer className="mx-auto max-w-7xl px-4 pb-8 pt-2 sm:px-6 lg:px-8">
         <div className="rounded-[28px] border border-white/10 bg-ink bg-opacity-35 px-5 py-6 text-sm text-cream opacity-60 backdrop-blur-2xl">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p>Populens AI builds premium population forecasting experiences for modern Indian demographic analysis.</p>
+            <p>Populens builds premium population forecasting experiences for modern Indian demographic analysis.</p>
             <p className="uppercase tracking-[0.28em] text-cream opacity-40">Census 2011 Base Data</p>
           </div>
         </div>
         <div className="mt-4 border-t border-white/10 py-4 text-sm text-white/60">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 Populens AI</p>
+            <p>© 2026 Populens</p>
             <div className="flex items-center gap-5">
               <Link to="/terms" className="transition-colors duration-300 hover:text-white">
                 Terms &amp; Conditions
